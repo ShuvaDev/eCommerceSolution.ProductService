@@ -46,7 +46,7 @@ namespace BusinessLogicLayer.Services
 
         public async Task<bool> DeleteProduct(Guid productID)
         {
-            Product? existingProduct = await _productsRepository.GetProductByCondition(temp => temp.ProductId == productID);
+            Product? existingProduct = await _productsRepository.GetProductByCondition(temp => temp.ProductID == productID);
 
             if (existingProduct is null)
                 return false;
@@ -83,7 +83,7 @@ namespace BusinessLogicLayer.Services
 
         public async Task<ProductResponse?> UpdateProduct(ProductUpdateRequest productUpdateRequest)
         {
-            Product? existingProduct = await _productsRepository.GetProductByCondition(temp => temp.ProductId == productUpdateRequest.ProductID);
+            Product? existingProduct = await _productsRepository.GetProductByCondition(temp => temp.ProductID == productUpdateRequest.ProductID);
 
             if (existingProduct is null)
                 throw new ArgumentException("Invalid Product ID");

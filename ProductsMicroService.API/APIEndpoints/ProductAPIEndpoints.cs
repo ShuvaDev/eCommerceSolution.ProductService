@@ -1,6 +1,5 @@
 ﻿using BusinessLogicLayer.DTO;
 using BusinessLogicLayer.ServiceContracts;
-using BusinessLogicLayer.Validators;
 using FluentValidation;
 using FluentValidation.Results;
 
@@ -16,9 +15,14 @@ namespace ProductsMicroService.API.APIEndpoints
                 return Results.Ok(products);
             });
 
-            app.MapGet("/api/products/search/product-id/{ProductId:guid}", async (IProductsService productsService, Guid ProductId) =>
+            app.MapGet("/api/products/search/product-id/{ProductID:guid}", async (IProductsService productsService, Guid ProductID) =>
             {
-                ProductResponse? product = await productsService.GetProductByCondition(temp => temp.ProductId == ProductId); ;
+                await Task.Delay(100);
+                throw new NotImplementedException();
+
+                ProductResponse? product = await productsService.GetProductByCondition(temp => temp.ProductID == ProductID); ;
+                if (product == null)
+                    return Results.NotFound();
                 return Results.Ok(product);
             });
 
@@ -79,10 +83,10 @@ namespace ProductsMicroService.API.APIEndpoints
                 return Results.Problem("Error in updating product");
             });
 
-            app.MapDelete("/api/products/{ProductId:guid}", async (IProductsService productsService,
-                Guid ProductId) =>
+            app.MapDelete("/api/products/{ProductID:guid}", async (IProductsService productsService,
+                Guid ProductID) =>
             {
-                bool isDeleted = await productsService.DeleteProduct(ProductId);
+                bool isDeleted = await productsService.DeleteProduct(ProductID);
 
                 if (isDeleted)
                     return Results.Ok(true);

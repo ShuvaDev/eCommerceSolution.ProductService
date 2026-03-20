@@ -20,9 +20,9 @@ namespace DataAccessLayer.Repositories
             return product;
         }
 
-        public async Task<bool> DeleteProduct(Guid productId)
+        public async Task<bool> DeleteProduct(Guid productID)
         {
-            Product? existingProduct = await _dbContext.Products.FirstOrDefaultAsync(p => p.ProductId == productId);
+            Product? existingProduct = await _dbContext.Products.FirstOrDefaultAsync(p => p.ProductID == productID);
             if (existingProduct is null)
                 return false;
 
@@ -48,7 +48,7 @@ namespace DataAccessLayer.Repositories
 
         public async Task<Product?> UpdateProduct(Product product)
         {
-            Product? existingProduct = await _dbContext.Products.FirstOrDefaultAsync(p => p.ProductId == product.ProductId);
+            Product? existingProduct = await _dbContext.Products.FirstOrDefaultAsync(p => p.ProductID == product.ProductID);
             if (existingProduct is null)
                 return null;
 

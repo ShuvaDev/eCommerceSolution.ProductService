@@ -29,5 +29,8 @@ WORKDIR /app
 COPY --from=publish /app/publish .
 ENV MYSQL_HOST=localhost \
     MYSQL_PORT=3306 \
-    MYSQL_PASSWORD=123456
+    MYSQL_PASSWORD=admin \
+    MYSQL_DATABASE=ecommerceproductsdatabase \
+    MYSQL_USER=root 
+
 ENTRYPOINT ["dotnet", "ProductsMicroService.API.dll"]

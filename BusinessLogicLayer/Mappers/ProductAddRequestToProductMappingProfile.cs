@@ -13,7 +13,7 @@ namespace BusinessLogicLayer.Mappers
               .ForMember(dest => dest.Category, opt => opt.MapFrom(src => src.Category))
               .ForMember(dest => dest.UnitPrice, opt => opt.MapFrom(src => src.UnitPrice))
               .ForMember(dest => dest.QuantityInStock, opt => opt.MapFrom(src => src.QuantityInStock))
-              .ForMember(dest => dest.ProductId, opt => opt.Ignore());
+              .ForMember(dest => dest.ProductID, opt => opt.Ignore());
         }
     }
 }
