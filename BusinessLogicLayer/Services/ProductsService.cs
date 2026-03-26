@@ -3,6 +3,7 @@ using BusinessLogicLayer.DTO;
 using BusinessLogicLayer.ServiceContracts;
 using DataAccessLayer.Entities;
 using DataAccessLayer.RepositoryContracts;
+using eCommerce.ProductsService.BusinessLogicLayer.RabbitMQ;
 using FluentValidation;
 using FluentValidation.Results;
 using System.Linq.Expressions;
@@ -15,12 +16,19 @@ namespace BusinessLogicLayer.Services
         private readonly IMapper _mapper;
         private readonly IValidator<ProductAddRequest> _productAddRequestValidator;
         private readonly IValidator<ProductUpdateRequest> _productUpdateRequestValidator;
-        public ProductsService(IProductsRepository productsRepository, IMapper mapper, IValidator<ProductUpdateRequest> productUpdateRequestValidator, IValidator<ProductAddRequest> productAddRequestValidator)
+        private readonly IRabbitMQPublisher _rabbitMQPublisher;
+
+        public ProductsService(IProductsRepository productsRepository, 
+            IMapper mapper, 
+            IValidator<ProductUpdateRequest> productUpdateRequestValidator, 
+            IValidator<ProductAddRequest> productAddRequestValidator,
+            IRabbitMQPublisher rabbitMQPublisher)
         {
             _productsRepository = productsRepository;
             _mapper = mapper;
             _productUpdateRequestValidator = productUpdateRequestValidator;
             _productAddRequestValidator = productAddRequestValidator;
+            _rabbitMQPublisher = rabbitMQPublisher;
         }
         public async Task<ProductResponse?> AddProduct(ProductAddRequest productAddRequest)
         {
@@ -52,6 +60,15 @@ namespace BusinessLogicLayer.Services
                 return false;
 
             bool isDeleted = await _productsRepository.DeleteProduct(productID);
+
+            if(isDeleted)
+            {
+                ProductDeletionMessage message = new ProductDeletionMessage(existingProduct.ProductID, existingProduct.ProductName);
+
+                string routingKey = "product.delete";
+                _rabbitMQPublisher.Publish(routingKey, message);
+            }
+
             return isDeleted;
         }
 
@@ -96,10 +113,18 @@ namespace BusinessLogicLayer.Services
                 throw new ArgumentException(errors);
             }
 
-            Product product = _mapper.Map<Product>(productUpdateRequest); 
+            Product product = _mapper.Map<Product>(productUpdateRequest);
+
+            //bool isProductNameChanged = productUpdateRequest.ProductName != existingProduct.ProductName;
 
             Product? updatedProduct = await _productsRepository.UpdateProduct(product);
 
+            
+            string routingKey = "product.update.name";
+            // var message = new ProductNameUpdateMessage(product.ProductID, product.ProductName);
+            _rabbitMQPublisher.Publish(routingKey, product);
+            
+             
             ProductResponse? updatedProductResponse = _mapper.Map<ProductResponse>(updatedProduct);
 
             return updatedProductResponse;

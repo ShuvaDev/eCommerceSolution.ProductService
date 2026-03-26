@@ -2,6 +2,7 @@
 using BusinessLogicLayer.ServiceContracts;
 using BusinessLogicLayer.Services;
 using BusinessLogicLayer.Validators;
+using eCommerce.ProductsService.BusinessLogicLayer.RabbitMQ;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +15,7 @@ namespace BusinessLogicLayer
             services.AddAutoMapper(typeof(ProductAddRequestToProductMappingProfile).Assembly);
             services.AddValidatorsFromAssemblyContaining<ProductAddRequestValidator>();
             services.AddScoped<IProductsService, ProductsService>();
+            services.AddScoped<IRabbitMQPublisher, RabbitMQPublisher>();
             return services;
         }
     }
